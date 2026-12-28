@@ -48,6 +48,4 @@ The published images are built for `linux/arm64` (Apple Silicon). On other compu
    docker compose up -d
    ```
 
-## AI assistance
 
-The starter did not include the Flask app, simulators or Wokwi sketch, so they were written with AI assistance, as was this README. I built, tested, pushed and ran the Docker images, and collected the evidence myself.
