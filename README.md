@@ -10,6 +10,7 @@ A street food ordering website with a fridge monitor and delivery tracking. Four
 - Docker Hub: https://hub.docker.com/r/arifhaikal7667/stall-web
 - Docker Hub: https://hub.docker.com/r/arifhaikal7667/stall-fridge-sim
 - Docker Hub: https://hub.docker.com/r/arifhaikal7667/stall-delivery-sim
+- Demo video: https://drive.google.com/drive/folders/1puYlJ9Up_gYavjknvJ8vQSBdH1fdKWQV?usp=sharing
 
 The Order Online, Fridge Monitor and Delivery Tracking pages of the Google Site show the live app, so they only load while the host computer is on.
 
