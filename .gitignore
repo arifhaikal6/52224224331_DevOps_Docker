@@ -1,0 +1,6 @@
+.env
+mosquitto/passwd
+__pycache__/
+*.db
+.DS_Store
+~$*

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Delivery Tracking{% endblock %}
+{% block content %}
+<h1>Delivery Tracking</h1>
+<div id="list"><p>No orders yet.</p></div>
+<script>
+  const STEPS = [["placed", "Placed"], ["preparing", "Preparing"], ["out_for_delivery", "Out for delivery"], ["delivered", "Delivered"]];
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text ?? "" });
+  async function refresh() {
+    try {
+      const orders = await (await fetch("/api/orders")).json();
+      const cards = orders.map(o => {
+        const card = el("section", "card"), steps = el("ol", "steps");
+        const now = STEPS.findIndex(s => s[0] === o.status);
+        STEPS.forEach(([, label], i) => steps.append(el("li", i <= now ? "done" : "", label)));
+        card.append(
+          el("h2", "", `Order #${o.id}`), steps,
+          el("p", "", o.items.map(i => `${i.qty}x ${i.name}`).join(", ")),
+          el("p", "muted", `RM ${o.total.toFixed(2)}, ${new Date(o.created).toLocaleString()}`));
+        return card;
+      });
+      if (cards.length) document.getElementById("list").replaceChildren(...cards);
+    } catch { /* try again on the next refresh */ }
+  }
+  refresh(); setInterval(refresh, 5000);
+</script>
+{% endblock %}

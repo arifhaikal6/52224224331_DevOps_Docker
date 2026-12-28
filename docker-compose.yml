@@ -1,0 +1,71 @@
+name: warung
+
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    environment:
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - broker-data:/mosquitto/data
+    networks: [stall-net]
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -u \"$$MQTT_USER\" -P \"$$MQTT_PASS\" -t '$$SYS/broker/version' -C 1 -W 3"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  web:
+    image: ${DOCKERHUB_USER}/stall-web:2.0.1
+    restart: unless-stopped
+    environment:
+      STALL_NAME: ${STALL_NAME}
+      MQTT_HOST: broker
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    ports:
+      - "8080:8080"
+    volumes:
+      - orders-data:/data
+    networks: [stall-net]
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  fridge-sim:
+    image: ${DOCKERHUB_USER}/stall-fridge-sim:1.0.0
+    restart: unless-stopped
+    environment:
+      MQTT_HOST: broker
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    networks: [stall-net]
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  delivery-sim:
+    image: ${DOCKERHUB_USER}/stall-delivery-sim:1.0.0
+    restart: unless-stopped
+    environment:
+      MQTT_HOST: broker
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    networks: [stall-net]
+    depends_on:
+      broker:
+        condition: service_healthy
+
+networks:
+  stall-net:
+    name: stall-net
+
+volumes:
+  orders-data:
+  broker-data:

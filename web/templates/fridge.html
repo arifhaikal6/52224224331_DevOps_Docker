@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Fridge Monitor{% endblock %}
+{% block content %}
+<h1>Fridge Monitor</h1>
+<div id="list"><p>Waiting for the first reading...</p></div>
+<script>
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text ?? "" });
+  async function refresh() {
+    try {
+      const data = await (await fetch("/api/fridge")).json();
+      const cards = data.filter(f => f.reading).map(f => {
+        const r = f.reading, live = f.ageS <= 20, high = r.tempC > 5;
+        const card = el("section", "card");
+        card.append(
+          el("h2", "", f.id),
+          el("p", "temp" + (high ? " high" : ""), `${r.tempC.toFixed(1)} °C`),
+          el("p", "badge " + (!live ? "off" : high ? "bad" : "good"), !live ? "No recent data" : high ? "Too warm" : "Live, safe temperature"),
+          el("p", "", `Door: ${r.doorOpen ? "open" : "closed"}`),
+          el("p", "muted", `Last reading: ${new Date(r.ts).toLocaleString()}`));
+        if (f.alert) card.append(el("p", "alert", `Last alert: ${f.alert.message} (${f.alert.tempC} °C, ${new Date(f.alert.ts).toLocaleString()})`));
+        return card;
+      });
+      if (cards.length) document.getElementById("list").replaceChildren(...cards);
+    } catch { /* try again on the next refresh */ }
+  }
+  refresh(); setInterval(refresh, 5000);
+</script>
+{% endblock %}

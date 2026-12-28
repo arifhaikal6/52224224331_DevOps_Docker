@@ -1,0 +1,8 @@
+Student ID: 52224224331
+
+Google Site: https://sites.google.com/view/warung-52224224331
+
+Docker Hub:
+https://hub.docker.com/r/arifhaikal7667/stall-web
+https://hub.docker.com/r/arifhaikal7667/stall-fridge-sim
+https://hub.docker.com/r/arifhaikal7667/stall-delivery-sim
